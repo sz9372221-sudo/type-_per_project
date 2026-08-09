@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeType — تمرین تایپ پایتون</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #1a1b26;
+            --bg2: #16161e;
+            --card: #1e1f2b;
+            --card2: #24253a;
+            --border: #2a2b3d;
+            --fg: #c0caf5;
+            --muted: #565f89;
+            --accent: #7aa2f7;
+            --accent2: #89b4fa;
+            --green: #9ece6a;
+            --red: #f7768e;
+            --orange: #e0af68;
+            --purple: #bb9af7;
+            --cyan: #7dcfff;
+            --yellow: #e0af68;
+            --comment: #565f89;
+            --line-num: #3b3d57;
+            --current-line: #1f2035;
+            --radius: 10px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* سایدبار */
+        .sidebar {
+            width: 264px; min-width: 264px;
+            background: var(--bg2);
+            border-left: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            height: 100vh; overflow-y: auto; z-index: 10;
+            transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        .sidebar-head {
+            padding: 20px 18px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: linear-gradient(135deg, #306998, #FFD43B);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: #fff;
+            box-shadow: 0 4px 16px rgba(48,105,152,0.3);
+        }
+        .brand-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem; font-weight: 700; color: var(--fg);
+        }
+        .brand-sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+        .sidebar-filters { display: flex; gap: 6px; padding: 14px 18px 8px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 5px 14px; border-radius: 20px;
+            border: 1px solid var(--border); background: transparent;
+            color: var(--muted); font-family: inherit;
+            font-size: 0.72rem; font-weight: 600; cursor: pointer;
+            transition: all 0.25s;
+        }
+        .filter-btn:hover { border-color: var(--accent); color: var(--fg); }
+        .filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+        .project-list { flex: 1; overflow-y: auto; padding: 4px 12px 20px; }
+        .project-group-label {
+            font-size: 0.68rem; color: var(--muted); font-weight: 600;
+            padding: 14px 8px 6px; letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .project-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 8px; cursor: pointer;
+            transition: all 0.2s; margin-bottom: 2px;
+            border: 1px solid transparent;
+        }
+        .project-item:hover { background: var(--card); }
+        .project-item.active {
+            background: var(--card2); border-color: var(--accent);
+            box-shadow: 0 0 16px rgba(122,162,247,0.06);
+        }
+        .pi-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; flex-shrink: 0;
+        }
+        .pi-icon.easy { background: rgba(158,206,106,0.1); color: var(--green); }
+        .pi-icon.medium { background: rgba(224,175,104,0.1); color: var(--orange); }
+        .pi-icon.hard { background: rgba(247,118,142,0.1); color: var(--red); }
+        .pi-info { flex: 1; min-width: 0; }
+        .pi-name {
+            font-size: 0.8rem; font-weight: 600; color: var(--fg);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .pi-meta { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+
+        /* ناحیه اصلی */
+        .main-area {
+            flex: 1; display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden; position: relative;
+        }
+
+        /* هدر */
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 24px; border-bottom: 1px solid var(--border);
+            background: var(--bg2); flex-shrink: 0; height: 52px;
+        }
+        .tab-bar { display: flex; align-items: center; height: 100%; }
+        .tab {
+            padding: 0 16px; height: 100%; display: flex; align-items: center; gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; color: var(--muted);
+            border: none; background: transparent; cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab.active { color: var(--fg); border-bottom-color: var(--accent); background: var(--card); }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot.easy { background: var(--green); }
+        .dot.medium { background: var(--orange); }
+        .dot.hard { background: var(--red); }
+
+        .stats-row { display: flex; align-items: center; gap: 18px; }
+        .stat-item { display: flex; align-items: center; gap: 5px; font-family: 'JetBrains Mono', monospace; }
+        .stat-ic { font-size: 0.7rem; }
+        .stat-v { font-size: 0.84rem; font-weight: 700; color: var(--fg); min-width: 30px; text-align: right; }
+        .stat-l { font-size: 0.62rem; color: var(--muted); font-family: 'Vazirmatn', sans-serif; }
+
+        /* نوار پیشرفت */
+        .progress-track { height: 3px; background: var(--border); flex-shrink: 0; }
+        .progress-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+            transition: width 0.2s ease; border-radius: 0 2px 2px 0;
+        }
+
+        /* ویرایشگر */
+        .editor-wrap { flex: 1; overflow: hidden; display: flex; position: relative; }
+        .editor {
+            flex: 1; overflow-y: auto; overflow-x: auto;
+            padding: 16px 0; scroll-behavior: smooth; background: var(--bg);
+        }
+        .editor::-webkit-scrollbar { width: 8px; height: 8px; }
+        .editor::-webkit-scrollbar-track { background: transparent; }
+        .editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .editor::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        .code-line {
+            display: flex; min-height: 26px; line-height: 26px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;
+            transition: background 0.12s;
+        }
+        .code-line.active-line { background: var(--current-line); }
+        .line-num {
+            width: 54px; min-width: 54px; text-align: right; padding-right: 16px;
+            color: var(--line-num); user-select: none; font-size: 0.78rem;
+        }
+        .code-line.active-line .line-num { color: var(--muted); }
+        .line-code { flex: 1; padding-right: 20px; white-space: pre; direction: ltr; text-align: left; }
+
+        /* کاراکترها */
+        .ch { position: relative; border-radius: 2px; transition: background 0.08s; }
+        .ch.pending { opacity: 0.25; }
+        .ch.correct { opacity: 1; }
+        .ch.correct.glow { background: rgba(158,206,106,0.07); }
+        .ch.incorrect { opacity: 1; color: var(--red) !important; background: rgba(247,118,142,0.1); }
+        .ch.current {
+            opacity: 1; border-bottom: 2px solid var(--accent);
+            animation: curBlink 1s ease-in-out infinite;
+            background: rgba(122,162,247,0.05);
+        }
+        @keyframes curBlink {
+            0%,100% { border-bottom-color: var(--accent); }
+            50% { border-bottom-color: transparent; }
+        }
+        @keyframes errorShake {
+            0%,100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+        .ch.incorrect { animation: errorShake 0.25s ease; }
+
+        /* توکن‌ها */
+        .tk-keyword { color: var(--purple); }
+        .tk-string { color: var(--green); }
+        .tk-comment { color: var(--comment); font-style: italic; }
+        .tk-number { color: var(--orange); }
+        .tk-builtin { color: var(--yellow); }
+        .tk-function { color: var(--accent); }
+        .tk-operator { color: var(--cyan); }
+        .tk-decorator { color: var(--yellow); font-style: italic; }
+        .tk-normal { color: var(--fg); }
+        .nl-icon {
+            color: var(--line-num); font-size: 0.65rem;
+            opacity: 0.4; margin: 0 1px; user-select: none;
+        }
+        .ch.correct .nl-icon { color: var(--green); opacity: 0.6; }
+        .ch.incorrect .nl-icon { color: var(--red); opacity: 0.6; }
+        .ch.current .nl-icon { color: var(--accent); opacity: 0.8; }
+
+        /* نوار پایین */
+        .bottom-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 24px; border-top: 1px solid var(--border);
+            background: var(--bg2); flex-shrink: 0;
+        }
+        .next-key-hint { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
+        .key-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 30px; height: 26px; padding: 0 8px;
+            background: var(--card2); border: 1px solid var(--border);
+            border-radius: 6px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; color: var(--fg); font-weight: 600;
+            transition: all 0.15s;
+        }
+        .key-badge.flash { border-color: var(--accent); box-shadow: 0 0 10px rgba(122,162,247,0.2); }
+        .bottom-actions { display: flex; gap: 8px; }
+        .act-btn {
+            padding: 7px 18px; border-radius: 8px; border: none;
+            font-family: inherit; font-size: 0.78rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            transition: all 0.25s;
+        }
+        .act-btn.primary { background: var(--accent); color: var(--bg); }
+        .act-btn.primary:hover { background: var(--accent2); transform: translateY(-1px); }
+        .act-btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+        .act-btn.ghost:hover { border-color: var(--accent); color: var(--fg); }
+
+        /* اورلی شروع */
+        .start-overlay {
+            position: absolute; inset: 0; z-index: 5;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(26,27,38,0.75); backdrop-filter: blur(8px);
+            cursor: pointer; transition: opacity 0.3s;
+        }
+        .start-overlay.hidden { opacity: 0; pointer-events: none; }
+        .start-box { text-align: center; padding: 40px; }
+        .start-icon {
+            width: 68px; height: 68px; border-radius: 18px;
+            background: linear-gradient(135deg, #306998, #FFD43B);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 30px; color: #fff; margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(48,105,152,0.35);
+            animation: startPulse 2s ease-in-out infinite;
+        }
+        @keyframes startPulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .start-box h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; color: var(--fg); }
+        .start-box p { color: var(--muted); font-size: 0.85rem; }
+        .start-box .start-keys {
+            margin-top: 20px; display: flex; gap: 6px; justify-content: center;
+        }
+        .start-box .sk {
+            padding: 4px 10px; border-radius: 5px;
+            background: var(--card2); border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; color: var(--muted);
+        }
+
+        /* مودال نتیجه */
+        .result-overlay {
+            position: fixed; inset: 0; z-index: 100;
+            background: rgba(22,22,30,0.88); backdrop-filter: blur(14px);
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .result-overlay.show { display: flex; }
+        .result-modal {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 36px; max-width: 440px; width: 100%;
+            text-align: center;
+            animation: modalPop 0.4s cubic-bezier(0.16,1,0.3,1);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92) translateY(16px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .r-icon {
+            font-size: 2.8rem; margin-bottom: 14px; display: inline-block;
+            animation: rBounce 0.5s ease 0.2s both;
+        }
+        @keyframes rBounce {
+            0% { transform: scale(0) rotate(-15deg); }
+            70% { transform: scale(1.15) rotate(3deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .result-modal h2 { font-size: 1.35rem; font-weight: 900; color: var(--fg); margin-bottom: 4px; }
+        .r-sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 24px; }
+        .r-stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 24px; }
+        .r-stat { background: var(--bg); border-radius: 10px; padding: 14px; }
+        .r-stat .rv { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .r-stat .rl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+        /* toast */
+        .toast-box {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) translateY(60px);
+            background: var(--card2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 22px;
+            color: var(--fg); font-size: 0.8rem; font-weight: 600;
+            z-index: 200; opacity: 0; transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+            pointer-events: none; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .toast-box.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* دکمه سایدبار موبایل */
+        .sidebar-toggle {
+            display: none; position: fixed; top: 10px; right: 10px; z-index: 20;
+            width: 38px; height: 38px; border-radius: 8px;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--fg); font-size: 0.95rem; cursor: pointer;
+            align-items: center; justify-content: center;
+        }
+
+        /* ذرات */
+        .particles-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+        @media (max-width: 860px) {
+            .sidebar {
+                position: fixed; right: 0; top: 0;
+                transform: translateX(100%);
+                box-shadow: -8px 0 30px rgba(0,0,0,0.4);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-toggle { display: flex; }
+            .stat-l { display: none; }
+            .stats-row { gap: 12px; }
+        }
+        @media (max-width: 500px) {
+            .top-bar { padding: 0 12px; }
+            .bottom-bar { padding: 8px 12px; flex-wrap: wrap; gap: 8px; }
+            .next-key-hint { font-size: 0.72rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas class="particles-canvas" id="particlesCanvas"></canvas>
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="منو"><i class="fas fa-bars"></i></button>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+        <div class="brand">
+            <div class="brand-icon"><i class="fab fa-python"></i></div>
+            <span class="brand-text">CodeType</span>
+        </div>
+        <div class="brand-sub">تمرین تایپ کد پایتون</div>
+    </div>
+    <div class="sidebar-filters">
+        <button class="filter-btn active" data-filter="all">همه</button>
+        <button class="filter-btn" data-filter="easy">مبتدی</button>
+        <button class="filter-btn" data-filter="medium">متوسط</button>
+        <button class="filter-btn" data-filter="hard">پیشرفته</button>
+    </div>
+    <div class="project-list" id="projectList"></div>
+</aside>
+
+<div class="main-area">
+    <div class="top-bar">
+        <div class="tab-bar">
+            <div class="tab active" id="tabEl">
+                <span class="dot easy" id="tabDot"></span>
+                <span id="tabTitle">calc.py</span>
+            </div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-item">
+                <i class="fas fa-bolt stat-ic" style="color:var(--accent);"></i>
+                <span class="stat-v" id="sWpm">0</span>
+                <span class="stat-l">WPM</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-crosshairs stat-ic" style="color:var(--green);"></i>
+                <span class="stat-v" id="sAcc">100%</span>
+                <span class="stat-l">دقت</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-stopwatch stat-ic" style="color:var(--orange);"></i>
+                <span class="stat-v" id="sTime">0:00</span>
+                <span class="stat-l">زمان</span>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-times-circle stat-ic" style="color:var(--red);"></i>
+                <span class="stat-v" id="sErr">0</span>
+                <span class="stat-l">خطا</span>
+            </div>
+        </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="editor-wrap">
+        <div class="editor" id="editor"></div>
+        <div class="start-overlay" id="startOverlay">
+            <div class="start-box">
+                <div class="start-icon"><i class="fas fa-keyboard"></i></div>
+                <h2>آماده‌اید؟</h2>
+                <p>برای شروع تایپ کلیک کنید یا هر کلیدی بزنید</p>
+                <div class="start-keys">
+                    <span class="sk">Tab = 4 Space</span>
+                    <span class="sk">Enter = خط جدید</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="bottom-bar">
+        <div class="next-key-hint" id="nextKeyHint">
+            <span>کلید بعدی:</span>
+            <span class="key-badge" id="nextKeyBadge">#</span>
+        </div>
+        <div class="bottom-actions">
+            <button class="act-btn ghost" id="btnRestart"><i class="fas fa-redo-alt"></i> از اول</button>
+            <button class="act-btn primary" id="btnNext"><i class="fas fa-arrow-left"></i> بعدی</button>
+        </div>
+    </div>
+</div>
+
+<div class="result-overlay" id="resultOverlay">
+    <div class="result-modal">
+        <div class="r-icon" id="rIcon"><i class="fas fa-trophy" style="color:#e0af68;"></i></div>
+        <h2 id="rTitle">کد بدون نقص!</h2>
+        <p class="r-sub" id="rSub">نتایج تمرین شما</p>
+        <div class="r-stats">
+            <div class="r-stat"><div class="rv" id="rWpm">0</div><div class="rl">کلمه در دقیقه</div></div>
+            <div class="r-stat"><div class="rv" id="rAcc">0%</div><div class="rl">دقت</div></div>
+            <div class="r-stat"><div class="rv" id="rTime">0:00</div><div class="rl">زمان</div></div>
+            <div class="r-stat"><div class="rv" id="rErr">0</div><div class="rl">خطا</div></div>
+        </div>
+        <button class="act-btn primary" id="rBtn" style="width:100%;justify-content:center;padding:12px;">
+            <i class="fas fa-arrow-left"></i> پروژه بعدی
+        </button>
+    </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+// ===================== پروژه‌ها =====================
+const projects = [
+    {
+        id:'calc', title:'ماشین حساب ساده', file:'calc.py',
+        level:'easy', icon:'fa-calculator',
+        code:
+`# ماشین حساب ساده
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+
+def divide(a, b):
+    if b == 0:
+        return "خطا: تقسیم بر صفر"
+    return a / b
+
+print("ماشین حساب ساده")
+x = float(input("عدد اول: "))
+y = float(input("عدد دوم: "))
+print(f"جمع: $\{add(x, y)}")
+print(f"ضرب: $\{multiply(x, y)}")`
+    },
+    {
+        id:'guess', title:'بازی حدس عدد', file:'guess.py',
+        level:'easy', icon:'fa-dice',
+        code:
+`import random
+
+# بازی حدس عدد
+secret = random.randint(1, 50)
+tries = 0
+
+while True:
+    guess = int(input("حدس شما: "))
+    tries += 1
+    if guess < secret:
+        print("بزرگتر!")
+    elif guess > secret:
+        print("کوچکتر!")
+    else:
+        print(f"بردی! $\{tries} تلاش")
+        break`
+    },
+    {
+        id:'cart', title:'لیست خرید', file:'shopping.py',
+        level:'easy', icon:'fa-cart-shopping',
+        code:
+`# لیست خرید
+cart = []
+
+while True:
+    item = input("کالا (q=خروج): ")
+    if item == "q":
+        break
+    price = float(input("قیمت: "))
+    cart.append({"name": item, "price": price})
+
+total = sum(c["price"] for c in cart)
+print(f"مجموع: $\{total} تومان")
+for c in cart:
+    print(f"  $\{c['name']}: $\{c['price']}")`
+    },
+    {
+        id:'tasks', title:'مدیریت تسک‌ها', file:'tasks.py',
+        level:'medium', icon:'fa-list-check',
+        code:
+`# مدیریت تسک‌ها
+tasks = []
+
+def show():
+    for i, t in enumerate(tasks, 1):
+        done = "V" if t["done"] else " "
+        print(f"[{done}] {i}. {t['name']}")
+
+while True:
+    cmd = input("\\n1.نمایش 2.افزودن 3.انجام 4.خروج: ")
+    if cmd == "1":
+        show()
+    elif cmd == "2":
+        name = input("نام تسک: ")
+        tasks.append({"name": name, "done": False})
+        print("اضافه شد!")
+    elif cmd == "3":
+        show()
+        idx = int(input("شماره: ")) - 1
+        if 0 <= idx < len(tasks):
+            tasks[idx]["done"] = True
+    elif cmd == "4":
+        break`
+    },
+    {
+        id:'scraper', title:'وب اسکرپر', file:'scraper.py',
+        level:'medium', icon:'fa-spider',
+        code:
+`import urllib.request
+import re
+
+# استخراج لینک‌ها از صفحه
+url = "https://example.com"
+req = urllib.request.Request(
+    url, headers={"User-Agent": "Bot"}
+)
+resp = urllib.request.urlopen(req)
+html = resp.read().decode("utf-8")
+
+links = re.findall(r'href="([^"]+)"', html)
+emails = re.findall(r'[\\w.]+@[\\w.]+', html)
+
+print(f"تعداد لینک‌ها: {len(links)}")
+for link in links[:5]:
+    print(f"  -> {link}")
+print(f"ایمیل‌ها: {len(emails)}")
+for email in emails:
+    print(f"  @ {email}")`
+    },
+    {
+        id:'files', title:'خواندن و نوشتن فایل', file:'files.py',
+        level:'medium', icon:'fa-file-code',
+        code:
+`# خواندن و نوشتن فایل
+def read_file(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+def write_file(path, content):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+data = read_file("input.txt")
+if data is None:
+    data = "hello world\\npython is great"
+    write_file("input.txt", data)
+
+lines = data.strip().split("\\n")
+words = data.split()
+print(f"خطوط: {len(lines)}")
+print(f"کلمات: {len(words)}")`
+    },
+    {
+        id:'server', title:'سرور HTTP', file:'server.py',
+        level:'hard', icon:'fa-server',
+        code:
+`from http.server import HTTPServer, BaseHTTPRequestHandler
+import json
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/api/status":
+            data = {"status": "ok", "version": "1.0"}
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(data).encode())
+        else:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b'{"error": "not found"}')
+
+    def do_POST(self):
+        length = int(self.headers["Content-Length"])
+        body = json.loads(self.rfile.read(length))
+        name = body.get("name", "ناشناس")
+        msg = {"message": f"سلام {name}!"}
+        self.send_response(201)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(msg).encode())
+
+server = HTTPServer(("0.0.0.0", 8000), Handler)
+print("سرور روی پورت 8000 اجرا شد")
+server.serve_forever()`
+    },
+    {
+        id:'oop', title:'کلاس‌ها و OOP', file:'oop.py',
+        level:'hard', icon:'fa-cubes',
+        code:
+`from dataclasses import dataclass
+from typing import List
+
+@dataclass
+class Product:
+    name: str
+    price: float
+    quantity: int = 0
+
+    @property
+    def total(self) -> float:
+        return self.price * self.quantity
+
+class Store:
+    def __init__(self, name: str):
+        self.name = name
+        self.products: List[Product] = []
+
+    def add_product(self, p: Product) -> None:
+        self.products.append(p)
+
+    def inventory_value(self) -> float:
+        return sum(p.total for p in self.products)
+
+    def list_products(self) -> None:
+        for p in self.products:
+            print(f"  {p.name}: {p.quantity}x {p.price}")
+
+shop = Store("فروشگاه آنلاین")
+shop.add_product(Product("لپ‌تاپ", 25000, 10))
+shop.add_product(Product("ماوس", 500, 50))
+print(f"ارزش انبار: {shop.inventory_value()}")
+shop.list_products()`
+    },
+    {
+        id:'decorator', title:'دکوراتورها', file:'decorators.py',
+        level:'hard', icon:'fa-at',
+        code:
+`import time
+from functools import wraps
+
+def timer(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        result = func(*args, **kwargs)
+        elapsed = time.time() - start
+        print(f"{func.__name__}: {elapsed:.4f}s")
+        return result
+    return wrapper
+
+def retry(max_attempts=3):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, max_attempts + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    print(f"تلاش {attempt}: {e}")
+            raise RuntimeError("شکست خورد!")
+        return wrapper
+    return decorator
+
+@timer
+@retry(max_attempts=3)
+def fetch_data(url):
+    import urllib.request
+    resp = urllib.request.urlopen(url)
+    return resp.read()
+
+data = fetch_data("https://example.com")
+print(f"دریافت شد: {len(data)} بایت")`
+    }
+];
+
+// ===================== توکنایزر =====================
+const KW = new Set(['def','class','if','elif','else','for','while','try','except','finally','with','as','import','from','return','yield','raise','pass','break','continue','and','or','not','in','is','lambda','global','nonlocal','assert','del','async','await','True','False','None']);
+const BI = new Set(['print','len','range','int','str','float','list','dict','set','tuple','input','type','isinstance','open','sum','enumerate','sorted','map','filter','zip','super','property','staticmethod','classmethod','abs','max','min','round','any','all','hasattr','getattr','setattr','repr','format','bytes','frozenset','reversed','iter','next','wraps']);
+
+function tokenize(code) {
+    const tokens = [];
+    let i = 0;
+    while (i < code.length) {
+        if (code[i] === '#') {
+            while (i < code.length && code[i] !== '\n') { tokens.push({c:code[i],t:'comment'}); i++; }
+            continue;
+        }
+        if (code[i] === '@' && (i===0 || code[i-1]==='\n')) {
+            while (i < code.length && /[a-zA-Z0-9_.]/.test(code[i])) { tokens.push({c:code[i],t:'decorator'}); i++; }
+            continue;
+        }
+        if (code[i]==='"' || code[i]==="'") {
+            const q = code[i];
+            tokens.push({c:code[i],t:'string'}); i++;
+            while (i < code.length && code[i] !== q && code[i] !== '\n') {
+                if (code[i]==='\\' && i+1 < code.length) { tokens.push({c:code[i],t:'string'}); i++; tokens.push({c:code[i],t:'string'}); i++; }
+                else { tokens.push({c:code[i],t:'string'}); i++; }
+            }
+            if (i < code.length && code[i] === q) { tokens.push({c:code[i],t:'string'}); i++; }
+            continue;
+        }
+        if (/[a-zA-Z_]/.test(code[i])) {
+            let w = ''; const s = i;
+            while (i < code.length && /[a-zA-Z0-9_]/.test(code[i])) { w += code[i]; i++; }
+            let t = 'normal';
+            if (KW.has(w)) t = 'keyword';
+            else if (BI.has(w)) t = 'builtin';
+            else if (i < code.length && code[i]==='(') t = 'function';
+            for (const ch of w) tokens.push({c:ch, t});
+            continue;
+        }
+        if (/[0-9]/.test(code[i])) {
+            while (i < code.length && /[0-9.]/.test(code[i])) { tokens.push({c:code[i],t:'number'}); i++; }
+            continue;
+        }
+        if ('=+-*/%<>!&|^~'.includes(code[i])) { tokens.push({c:code[i],t:'operator'}); i++; continue; }
+        if (code[i]==='\n') { tokens.push({c:'\n',t:'newline'}); i++; continue; }
+        tokens.push({c:code[i],t:'normal'}); i++;
+    }
+    return tokens;
+}
+
+// ===================== وضعیت =====================
+let tokens = [], charIdx = 0, errs = 0, totalT = 0, correctT = 0;
+let startT = null, timerI = null, finished = false, started = false;
+let curProj = 0, curFilter = 'all';
+
+// ===================== عناصر =====================
+const editorEl = document.getElementById('editor');
+const startOv = document.getElementById('startOverlay');
+const progFill = document.getElementById('progressFill');
+const sWpm=document.getElementById('sWpm'), sAcc=document.getElementById('sAcc');
+const sTime=document.getElementById('sTime'), sErr=document.getElementById('sErr');
+const nkBadge=document.getElementById('nextKeyBadge');
+const resOv=document.getElementById('resultOverlay');
+const toastEl=document.getElementById('toastBox');
+const tabTitle=document.getElementById('tabTitle'), tabDot=document.getElementById('tabDot');
+const sidebarEl=document.getElementById('sidebar');
+
+// ===================== کمکی =====================
+function toast(m){ toastEl.innerHTML=`<i class="fas fa-check-circle" style="color:var(--green);"></i> ${m}`; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'),2200); }
+function fmtTime(s){ return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`; }
+function wpm(){ if(!startT) return 0; const m=(Date.now()-startT)/60000; return m<0.01?0:Math.round((correctT/5)/m); }
+function acc(){ return totalT===0?100:Math.round((correctT/totalT)*100); }
+function nextLabel(){ if(charIdx>=tokens.length) return ''; const t=tokens[charIdx]; return t.c==='\n'?'Enter':t.c===' '?'Space':t.c; }
+
+// ===================== رندر =====================
+function buildLines() {
+    const lines=[[]];
+    for(let i=0;i<tokens.length;i++){
+        if(tokens[i].c==='\n') lines.push([]);
+        else lines[lines.length-1].push({c:tokens[i].c, t:tokens[i].t, i, s:tokens[i].s||'pending'});
+    }
+    // ایندکس newline ها
+    const nlMap={};
+    let li=0;
+    for(let i=0;i<tokens.length;i++){
+        if(tokens[i].c==='\n'){ nlMap[li]=i; li++; }
+    }
+    return {lines, nlMap};
+}
+
+function renderEditor(){
+    editorEl.innerHTML='';
+    const {lines, nlMap}=buildLines();
+    lines.forEach((line,ln)=>{
+        const div=document.createElement('div');
+        div.className='code-line';
+        const hasCur=line.some(t=>t.i===charIdx);
+        const nlIsCur=nlMap[ln]===charIdx;
+        if(hasCur||nlIsCur) div.classList.add('active-line');
+
+        const num=document.createElement('span');
+        num.className='line-num'; num.textContent=ln+1;
+        div.appendChild(num);
+
+        const code=document.createElement('span');
+        code.className='line-code';
+        line.forEach(tk=>{
+            const sp=document.createElement('span');
+            sp.className=`ch tk-${tk.t}`;
+            if(tk.s==='correct') sp.classList.add('correct','glow');
+            else if(tk.s==='incorrect') sp.classList.add('incorrect');
+            else if(tk.i===charIdx) sp.classList.add('current');
+            else sp.classList.add('pending');
+            sp.dataset.idx=tk.i;
+            sp.textContent=tk.c===' '?'\u00A0':tk.c;
+            code.appendChild(sp);
+        });
+        // newline آیکون
+        if(nlMap[ln]!==undefined){
+            const ns=document.createElement('span');
+            ns.className='ch';
+            ns.dataset.idx=nlMap[ln];
+            const st=tokens[nlMap[ln]].s||'pending';
+            if(st==='correct') ns.classList.add('correct');
+            else if(st==='incorrect') ns.classList.add('incorrect');
+            else if(nlMap[ln]===charIdx) ns.classList.add('current');
+            else ns.classList.add('pending');
+            ns.innerHTML='<span class="nl-icon">\u21B5</span>';
+            code.appendChild(ns);
+        }
+        div.appendChild(code);
+        editorEl.appendChild(div);
+    });
+    scrollToCurrent();
+}
+
+function updateChar(i){
+    const sp=editorEl.querySelector(`[data-idx="${i}"]`);
+    if(!sp) return;
+    const s=tokens[i].s;
+    sp.classList.remove('correct','incorrect','current','pending','glow');
+    if(s==='correct') sp.classList.add('correct','glow');
+    else if(s==='incorrect') sp.classList.add('incorrect');
+    else if(i===charIdx) sp.classList.add('current');
+    else sp.classList.add('pending');
+}
+
+function moveCursor(){
+    editorEl.querySelectorAll('.ch.current').forEach(s=>s.classList.remove('current'));
+    editorEl.querySelectorAll('.code-line.active-line').forEach(s=>s.classList.remove('active-line'));
+    if(charIdx<tokens.length){
+        const sp=editorEl.querySelector(`[data-idx="${charIdx}"]`);
+        if(sp){
+            sp.classList.remove('pending','correct','incorrect','glow');
+            sp.classList.add('current');
+            const ld=sp.closest('.code-line');
+            if(ld) ld.classList.add('active-line');
+            scrollToLine(ld);
+        }
+    }
+}
+
+function scrollToCurrent(){
+    const cl=editorEl.querySelector('.code-line.active-line');
+    if(cl) scrollToLine(cl);
+}
+
+function scrollToLine(lineEl){
+    if(!lineEl) return;
+    const er=editorEl.getBoundingClientRect();
+    const lr=lineEl.getBoundingClientRect();
+    if(lr.top<er.top+20||lr.bottom>er.bottom-20) lineEl.scrollIntoView({block:'center',behavior:'smooth'});
+}
+
+function updateStats(){
+    sWpm.textContent=wpm();
+    sAcc.textContent=acc()+'%';
+    sErr.textContent=errs;
+    progFill.style.width=(tokens.length?charIdx/tokens.length*100:0)+'%';
+    nkBadge.textContent=nextLabel();
+    // فلش کلید بعدی
+    nkBadge.classList.add('flash');
+    setTimeout(()=>nkBadge.classList.remove('flash'),150);
+}
+
+// ===================== تایمر =====================
+function startTimer(){ if(timerI) return; startT=Date.now(); timerI=setInterval(()=>{ sTime.textContent=fmtTime((Date.now()-startT)/1000); sWpm.textContent=wpm(); },200); }
+function stopTimer(){ clearInterval(timerI); timerI=null; }
+
+// ===================== نتیجه =====================
+function showResult(){
+    finished=true; stopTimer();
+    const el=(Date.now()-startT)/1000, w=wpm(), a=acc();
+    document.getElementById('rWpm').textContent=w;
+    document.getElementById('rAcc').textContent=a+'%';
+    document.getElementById('rTime').textContent=fmtTime(el);
+    document.getElementById('rErr').textContent=errs;
+    const t=document.getElementById('rTitle'), ic=document.getElementById('rIcon');
+    if(a>=97&&w>=40){ t.textContent='بدون نقص!'; ic.innerHTML='<i class="fas fa-trophy" style="color:#e0af68;"></i>'; }
+    else if(a>=90){ t.textContent='عالی بود!'; ic.innerHTML='<i class="fas fa-medal" style="color:#c0c0c0;"></i>'; }
+    else if(a>=75){ t.textContent='خوب بود، ادامه بده!'; ic.innerHTML='<i class="fas fa-star" style="color:var(--accent);"></i>'; }
+    else{ t.textContent='بیشتر تمرین کن!'; ic.innerHTML='<i class="fas fa-code" style="color:var(--green);"></i>'; }
+    resOv.classList.add('show');
+}
+
+// ===================== شروع =====================
+function initProj(idx){
+    stopTimer(); finished=false; started=false; charIdx=0; errs=0; totalT=0; correctT=0; startT=null;
+    curProj=idx;
+    const p=projects[idx];
+    tokens=tokenize(p.code);
+    tokens.forEach(t=>t.s='pending');
+    tabTitle.textContent=p.file;
+    tabDot.className='dot '+p.level;
+    sWpm.textContent='0'; sAcc.textContent='100%'; sTime.textContent='0:00'; sErr.textContent='0';
+    progFill.style.width='0%'; nkBadge.textContent=nextLabel();
+    renderEditor();
+    startOv.classList.remove('hidden');
+    resOv.classList.remove('show');
+    updateProjectList();
+    editorEl.scrollTop=0;
+}
+
+// ===================== لیست پروژه‌ها =====================
+function updateProjectList(){
+    const list=document.getElementById('projectList');
+    list.innerHTML='';
+    const filtered=curFilter==='all'?projects.map((p,i)=>({...p,ri:i})):projects.map((p,i)=>({...p,ri:i})).filter(p=>p.level===curFilter);
+    const groups={easy:[],medium:[],hard:[]};
+    const labels={easy:'مبتدی',medium:'متوسط',hard:'پیشرفته'};
+    filtered.forEach(p=>groups[p.level].push(p));
+    for(const lv of ['easy','medium','hard']){
+        if(!groups[lv].length) continue;
+        const lb=document.createElement('div'); lb.className='project-group-label'; lb.textContent=labels[lv]; list.appendChild(lb);
+        groups[lv].forEach(p=>{
+            const it=document.createElement('div');
+            it.className='project-item'+(p.ri===curProj?' active':'');
+            it.innerHTML=`<div class="pi-icon ${p.level}"><i class="fas ${p.icon}"></i></div><div class="pi-info"><div class="pi-name">${p.title}</div><div class="pi-meta">${p.file} · ${p.code.length} کاراکتر</div></div>`;
+            it.addEventListener('click',()=>{ initProj(p.ri); sidebarEl.classList.remove('open'); toast(`پروژه: ${p.title}`); });
+            list.appendChild(it);
+        });
+    }
+}
+
+// ===================== ورودی =====================
+document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ if(resOv.classList.contains('show')){ resOv.classList.remove('show'); initProj(curProj); return; } }
+    if(finished) return;
+
+    // Tab → 4 Space
+    if(e.key==='Tab'){
+        e.preventDefault();
+        if(!started){ started=true; startOv.classList.add('hidden'); startTimer(); }
+        let matched=0;
+        for(let s=0;s<4;s++){
+            if(charIdx<tokens.length&&tokens[charIdx].c===' '){
+                tokens[charIdx].s='correct'; updateChar(charIdx); correctT++; totalT++; charIdx++; matched++;
+            }
+        }
+        if(matched===0&&charIdx<tokens.length){ tokens[charIdx].s='incorrect'; updateChar(charIdx); errs++; totalT++; charIdx++; }
+        moveCursor(); updateStats();
+        if(charIdx>=tokens.length) showResult();
+        return;
+    }
+
+    // Enter → newline
+    if(e.key==='Enter'){
+        e.preventDefault();
+        if(!started){ started=true; startOv.classList.add('hidden'); startTimer(); }
+        totalT++;
+        if(charIdx<tokens.length&&tokens[charIdx].c==='\n'){ tokens[charIdx].s='correct'; correctT++; }
+        else if(charIdx<tokens.length){ tokens[charIdx].s='incorrect'; errs++; }
+        updateChar(charIdx); charIdx++;
+        moveCursor(); updateStats();
+        if(charIdx>=tokens.length) showResult();
+        return;
+    }
+
+    if(e.key.length!==1) return;
+    e.preventDefault();
+    if(!started){ started=true; startOv.classList.add('hidden'); startTimer(); }
+
+    const typed=e.key, expected=charIdx<tokens.length?tokens[charIdx].c:null;
+    totalT++;
+    if(typed===expected){ tokens[charIdx].s='correct'; correctT++; }
+    else if(expected!==null){ tokens[charIdx].s='incorrect'; errs++; }
+
+    updateChar(charIdx); charIdx++;
+    moveCursor(); updateStats();
+    if(charIdx>=tokens.length) showResult();
+});
+
+startOv.addEventListener('click',()=>{ started=true; startOv.classList.add('hidden'); startTimer(); });
+
+// ===================== دکمه‌ها =====================
+document.getElementById('btnRestart').addEventListener('click',()=>{ initProj(curProj); toast('شروع مجدد'); });
+document.getElementById('btnNext').addEventListener('click',()=>{ const n=(curProj+1)%projects.length; initProj(n); toast(`پروژه: ${projects[n].title}`); });
+document.getElementById('rBtn').addEventListener('click',()=>{ initProj((curProj+1)%projects.length); });
+resOv.addEventListener('click',function(e){ if(e.target===this) initProj((curProj+1)%projects.length); });
+
+document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.addEventListener('click',function(){
+        document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));
+        this.classList.add('active'); curFilter=this.dataset.filter; updateProjectList();
+    });
+});
+
+document.getElementById('sidebarToggle').addEventListener('click',()=>sidebarEl.classList.toggle('open'));
+
+// ===================== ذرات =====================
+const pCvs=document.getElementById('particlesCanvas'), pCtx=pCvs.getContext('2d');
+let pts=[];
+function resizePC(){ pCvs.width=innerWidth; pCvs.height=innerHeight; }
+resizePC(); addEventListener('resize',resizePC);
+class Pt{
+    constructor(){this.reset();}
+    reset(){this.x=Math.random()*pCvs.width;this.y=Math.random()*pCvs.height;this.r=Math.random()*1.4+0.3;this.vx=(Math.random()-0.5)*0.15;this.vy=(Math.random()-0.5)*0.15;this.a=Math.random()*0.15+0.03;this.life=Math.random()*600+200;this.age=0;}
+    update(){this.x+=this.vx;this.y+=this.vy;this.age++;if(this.age>this.life)this.reset();}
+    draw(){const f=1-this.age/this.life;pCtx.beginPath();pCtx.arc(this.x,this.y,Math.max(0.1,this.r),0,Math.PI*2);pCtx.fillStyle=`rgba(122,162,247,${this.a*f})`;pCtx.fill();}
+}
+for(let i=0;i<35;i++) pts.push(new Pt());
+(function animP(){ pCtx.clearRect(0,0,pCvs.width,pCvs.height); pts.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(animP); })();
+
+// ===================== شروع =====================
+initProj(0);
+</script>
+</body>
+</html>
