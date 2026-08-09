@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تمرین تایپ فارسی</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0f1a;
+            --bg2: #111827;
+            --card: #161f33;
+            --border: #1e2d4a;
+            --fg: #e8edf5;
+            --muted: #6b7a96;
+            --accent: #00e5a0;
+            --accent2: #00c48c;
+            --error: #ff4d6a;
+            --error-bg: rgba(255,77,106,0.12);
+            --correct: #00e5a0;
+            --correct-bg: rgba(0,229,160,0.08);
+            --current-bg: rgba(0,229,160,0.2);
+            --glow: 0 0 30px rgba(0,229,160,0.15);
+            --radius: 14px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* پس‌زمینه پویا */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            top: -200px; right: -100px;
+            background: radial-gradient(circle, rgba(0,229,160,0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatBlob 12s ease-in-out infinite alternate;
+        }
+        .bg-layer::after {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            bottom: -150px; left: -100px;
+            background: radial-gradient(circle, rgba(0,196,140,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatBlob 15s ease-in-out infinite alternate-reverse;
+        }
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.15); }
+        }
+
+        .grid-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(30,45,74,0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30,45,74,0.3) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* هدر */
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        header .logo-icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--bg);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 24px rgba(0,229,160,0.25);
+        }
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--fg) 40%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* انتخاب سطح */
+        .level-selector {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+        .level-btn {
+            padding: 10px 28px;
+            border: 1.5px solid var(--border);
+            border-radius: 50px;
+            background: var(--card);
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: inherit;
+        }
+        .level-btn span { position: relative; z-index: 1; }
+        .level-btn:hover {
+            border-color: var(--accent);
+            color: var(--fg);
+            transform: translateY(-2px);
+        }
+        .level-btn.active {
+            border-color: var(--accent);
+            color: var(--bg);
+            box-shadow: 0 4px 20px rgba(0,229,160,0.3);
+        }
+        .level-btn.active::before { opacity: 1; }
+
+        /* پنل آمار */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            border-color: rgba(0,229,160,0.3);
+            box-shadow: var(--glow);
+        }
+        .stat-card .stat-icon {
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        .stat-card .stat-value {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--fg);
+            line-height: 1.2;
+        }
+        .stat-card .stat-label {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        /* ناحیه تایپ */
+        .typing-area {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            position: relative;
+            min-height: 140px;
+            box-shadow: var(--glow);
+            transition: border-color 0.3s;
+        }
+        .typing-area.focused {
+            border-color: var(--accent);
+        }
+        .typing-area .hint {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--muted);
+            font-size: 1rem;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .typing-text {
+            font-size: 1.35rem;
+            line-height: 2.2;
+            letter-spacing: 0.5px;
+            direction: rtl;
+            user-select: none;
+            word-break: break-word;
+        }
+        .char {
+            position: relative;
+            transition: color 0.1s;
+            border-radius: 3px;
+            padding: 2px 0;
+        }
+        .char.correct {
+            color: var(--correct);
+        }
+        .char.incorrect {
+            color: var(--error);
+            background: var(--error-bg);
+            text-decoration: underline;
+            text-decoration-color: var(--error);
+        }
+        .char.current {
+            background: var(--current-bg);
+            border-bottom: 2.5px solid var(--accent);
+            animation: cursorBlink 1s ease-in-out infinite;
+        }
+        @keyframes cursorBlink {
+            0%, 100% { border-bottom-color: var(--accent); }
+            50% { border-bottom-color: transparent; }
+        }
+        .char.pending {
+            color: var(--muted);
+        }
+
+        /* کیبورد مجازی */
+        .keyboard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 16px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+        .kb-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 5px;
+        }
+        .kb-row:last-child { margin-bottom: 0; }
+        .kb-key {
+            min-width: 42px;
+            height: 42px;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+        .kb-key.wide { min-width: 68px; font-size: 0.75rem; }
+        .kb-key.wider { min-width: 90px; font-size: 0.75rem; }
+        .kb-key.space-key { min-width: 280px; }
+        .kb-key.highlight {
+            background: linear-gradient(135deg, rgba(0,229,160,0.2), rgba(0,196,140,0.15));
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 12px rgba(0,229,160,0.2);
+            transform: scale(1.08);
+        }
+        .kb-key.pressed {
+            transform: scale(0.92);
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        /* دکمه‌های کنترل */
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .ctrl-btn {
+            padding: 12px 32px;
+            border-radius: 50px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ctrl-btn.primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: var(--bg);
+            box-shadow: 0 4px 20px rgba(0,229,160,0.3);
+        }
+        .ctrl-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(0,229,160,0.4);
+        }
+        .ctrl-btn.secondary {
+            background: var(--card);
+            color: var(--muted);
+            border: 1.5px solid var(--border);
+        }
+        .ctrl-btn.secondary:hover {
+            border-color: var(--accent);
+            color: var(--fg);
+            transform: translateY(-2px);
+        }
+
+        /* مودال نتیجه */
+        .result-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10,15,26,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .result-overlay.show { display: flex; }
+        .result-modal {
+            background: var(--card);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .result-modal .trophy {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: trophyBounce 0.6s ease 0.3s both;
+        }
+        @keyframes trophyBounce {
+            0% { transform: scale(0) rotate(-20deg); }
+            60% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .result-modal h2 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            color: var(--fg);
+        }
+        .result-modal .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .result-stat {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .result-stat .rs-val {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent);
+        }
+        .result-stat .rs-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 24px;
+            color: var(--fg);
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* نوار پیشرفت */
+        .progress-bar-container {
+            height: 4px;
+            background: var(--bg2);
+            border-radius: 2px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* ریسپانسیو */
+        @media (max-width: 640px) {
+            .app-container { padding: 20px 14px 40px; }
+            header h1 { font-size: 1.6rem; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .typing-area { padding: 20px 18px; }
+            .typing-text { font-size: 1.1rem; line-height: 2; }
+            .kb-key { min-width: 30px; height: 36px; font-size: 0.7rem; }
+            .kb-key.wide { min-width: 48px; }
+            .kb-key.wider { min-width: 60px; }
+            .kb-key.space-key { min-width: 160px; }
+            .result-modal { padding: 28px 20px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="grid-pattern"></div>
+
+<div class="app-container">
+    <header>
+        <div class="logo-icon"><i class="fas fa-keyboard"></i></div>
+        <h1>تمرین تایپ فارسی</h1>
+        <p>سرعت و دقت تایپ خود را با متن‌های فارسی بهبود بدهید</p>
+    </header>
+
+    <!-- انتخاب سطح -->
+    <div class="level-selector" role="radiogroup" aria-label="انتخاب سطح سختی">
+        <button class="level-btn active" data-level="easy" role="radio" aria-checked="true"><span>مبتدی</span></button>
+        <button class="level-btn" data-level="medium" role="radio" aria-checked="false"><span>متوسط</span></button>
+        <button class="level-btn" data-level="hard" role="radio" aria-checked="false"><span>پیشرفته</span></button>
+    </div>
+
+    <!-- نوار پیشرفت -->
+    <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+
+    <!-- آمار -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-tachometer-alt"></i></div>
+            <div class="stat-value" id="wpmVal">0</div>
+            <div class="stat-label">کلمه در دقیقه</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+            <div class="stat-value" id="accVal">100%</div>
+            <div class="stat-label">دقت</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-value" id="timeVal">0:00</div>
+            <div class="stat-label">زمان</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+            <div class="stat-value" id="errVal">0</div>
+            <div class="stat-label">خطا</div>
+        </div>
+    </div>
+
+    <!-- ناحیه تایپ -->
+    <div class="typing-area" id="typingArea" tabindex="0" aria-label="ناحیه تایپ">
+        <span class="hint" id="typingHint">برای شروع کلیک کنید یا تایپ را آغاز کنید...</span>
+        <div class="typing-text" id="typingText"></div>
+    </div>
+
+    <!-- کیبورد مجازی -->
+    <div class="keyboard" id="keyboard" aria-hidden="true"></div>
+
+    <!-- کنترل‌ها -->
+    <div class="controls">
+        <button class="ctrl-btn primary" id="restartBtn"><i class="fas fa-redo-alt"></i> شروع مجدد</button>
+        <button class="ctrl-btn secondary" id="newTextBtn"><i class="fas fa-random"></i> متن جدید</button>
+    </div>
+</div>
+
+<!-- مودال نتیجه -->
+<div class="result-overlay" id="resultOverlay">
+    <div class="result-modal">
+        <div class="trophy" id="trophyIcon"><i class="fas fa-trophy" style="color: #fbbf24;"></i></div>
+        <h2 id="resultTitle">آفرین!</h2>
+        <p class="subtitle" id="resultSubtitle">نتایج تمرین شما</p>
+        <div class="result-stats">
+            <div class="result-stat">
+                <div class="rs-val" id="rWpm">0</div>
+                <div class="rs-label">کلمه در دقیقه</div>
+            </div>
+            <div class="result-stat">
+                <div class="rs-val" id="rAcc">0%</div>
+                <div class="rs-label">دقت</div>
+            </div>
+            <div class="result-stat">
+                <div class="rs-val" id="rTime">0:00</div>
+                <div class="rs-label">زمان</div>
+            </div>
+            <div class="result-stat">
+                <div class="rs-val" id="rErr">0</div>
+                <div class="rs-label">خطا</div>
+            </div>
+        </div>
+        <button class="ctrl-btn primary" id="resultRestartBtn" style="width:100%;justify-content:center;">
+            <i class="fas fa-redo-alt"></i> تلاش دوباره
+        </button>
+    </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== داده‌ها =====================
+const texts = {
+    easy: [
+        "آسمان آبی است و خورشید می‌درخشد. پرندگان در آسمان پرواز می‌کنند و باد ملایمی می‌وزد. امروز روز خوبی است.",
+        "کتاب دوست من است. من هر روز کتاب می‌خوانم و چیزهای جدید یاد می‌گیرم. خواندن کتاب لذت‌بخش است.",
+        "گربه کوچکی در حیاط بازی می‌کند. او بسیار بامزه است و دوست دارد با توپ بازی کند. من گربه را دوست دارم.",
+        "در فصل بهار درختان سبز می‌شوند و گل‌ها می‌رویند. طبیعت زیباست و هوا مطبوع است. بهار فصل زندگی است.",
+        "مادر من غذای خوشمزه درست می‌کند. عطر غذا در خانه می‌پیچد و همه منتظر شام هستند. خانواده بهترین هدیه است."
+    ],
+    medium: [
+        "زبان فارسی یکی از زیباترین زبان‌های جهان است که تاریخچه‌ای طولانی و پر فراز و نشیب دارد. ادبیات فارسی با نام‌های بزرگی مانند فردوسی، حافظ، سعدی و مولانا شناخته می‌شود. این شاعران بزرگ با اشعار و حکایات خود، فرهنگ و تمدن ایرانی را غنی‌تر کرده‌اند.",
+        "تکنولوژی در زندگی modern نقش مهمی ایفا می‌کند. از تلفن‌های هوشمند تا کامپیوترها، همه ابزارهایی هستند که کارهای روزمره ما را ساده‌تر کرده‌اند. اما باید مراقب بود که استفاده بیش از حد از این ابزارها مشکلاتی هم به همراه داشته باشد.",
+        "ورزش کردن برای سلامت بدن و ذهن بسیار مفید است. پزشکان توصیه می‌کنند که هر فرد حداقل سی دقیقه در روز ورزش کند. ورزش نه تنها بدن را قوی می‌کند، بلکه استرس و اضطراب را نیز کاهش می‌دهد و باعث افزایش تمرکز می‌شود.",
+        "یادگیری یک مهارت جدید همیشه ارزشمند است. چه زبان خارجی یاد بگیرید، چه ساز بزنید، چه برنامه‌نویسی یاد بگیرید، در هر صورت مغز شما فعال‌تر می‌شود. مهم‌ترین چیز در یادگیری، استمرار و تمرین منظم است."
+    ],
+    hard: [
+        "هنر معماری ایرانی از دوران باستان تا به امروز مسیر پرپیچ و خمی را طی کرده است. از تخت جمشید با ستون‌های عظیم و نقش‌برجسته‌های باشکوه گرفته تا مساجد دوران اسلامی با کاشی‌کاری‌های فیروزه‌ای و گنبدهای آبی‌رنگ، همه نشان‌دهنده ذوق و هنر ایرانی هستند. معماران ایرانی با بهره‌گیری از هندسه، ریاضیات و طبیعت، آثاری خلق کرده‌اند که زبانزد جهانیان شده است. استفاده از نور طبیعی در فضاهای داخلی، ایجاد حیاط‌های مرکزی و استفاده از آب به عنوان یک عنصر زیبایی‌شناسانه، از ویژگی‌های برجسته معماری ایرانی به شمار می‌رود.",
+        "اقتصاد دیجیتال مفهومی است که در دهه‌های اخیر توجه بسیاری از کشورها را به خود جلب کرده است. این مفهوم شامل همه فعالیت‌های اقتصادی است که بر بستر فناوری‌های دیجیتال انجام می‌شوند. از تجارت الکترونیک و بانکداری آنلاین گرفته تا ارزهای دیجیتال و فناوری بلاک‌چین، همگی بخش‌هایی از اقتصاد دیجیتال هستند. کشورهایی که زودتر به این فضا ورود کرده‌اند، مزیت‌های رقابتی قابل توجهی کسب کرده‌اند. ایران نیز با داشتن جمعیت جوان و تحصیل‌کرده، پتانسیل بالایی در حوزه اقتصاد دیجیتال دارد، اما به دلیل محدودیت‌های ساختاری و زیرساختی، هنوز نتوانسته جایگاه واقعی خود را در این عرصه پیدا کند.",
+        "فلسفه علمی به بررسی بنیادین مفاهیمی می‌پردازد که دانشمندان در کار خود با آن‌ها مواجه هستند. سوالاتی مانند: علم چیست؟ چگونه یک نظریه علمی تایید می‌شود؟ آیا واقعیت مستقلی وجود دارد یا علم تنها سازه‌ای انسانی است؟ از دیرباز ذهن فیلسوفان را به خود مشغول کرده است. کارل پوپر با طرح اصل falsifiability یا ابطال‌پذیری، معیاری برای تمیز علم از غیرعلم ارائه داد. توماس کوهن نیز با مفهوم انقلاب علمی نشان داد که پیشرفت علمی همیشه خطی نیست و گاهی پارادایم‌های علمی به طور بنیادین تغییر می‌کنند."
+    ]
+};
+
+// ===================== کیبورد فارسی =====================
+const kbRows = [
+    ['`','۱','۲','۳','۴','۵','۶','۷','۸','۹','۰','-','='],
+    ['ق','و','ر','ت','ی','ء','ؤ','ش','ب','ل','ا','ه','ت','ن','م','ک','گ'],
+    ['ظ','ط','ز','ژ','س','ش','چ','پ','ج','ح','خ','د','ذ','ئ'],
+    ['آ','ی','Space','.','/','⌫']
+];
+const kbSpecial = {
+    '`': 'wider', '⌫': 'wider', 'Space': 'space-key'
+};
+
+// نقشه کیبورد: کاراکتر فارسی → نام کلید برای هایلایت
+function getKeyLabel(ch) {
+    return ch;
+}
+
+// ===================== وضعیت =====================
+let currentLevel = 'easy';
+let currentText = '';
+let charIndex = 0;
+let errors = 0;
+let totalTyped = 0;
+let correctTyped = 0;
+let startTime = null;
+let timerInterval = null;
+let isFinished = false;
+let isStarted = false;
+
+// ===================== عناصر =====================
+const typingArea = document.getElementById('typingArea');
+const typingText = document.getElementById('typingText');
+const typingHint = document.getElementById('typingHint');
+const progressBar = document.getElementById('progressBar');
+const wpmVal = document.getElementById('wpmVal');
+const accVal = document.getElementById('accVal');
+const timeVal = document.getElementById('timeVal');
+const errVal = document.getElementById('errVal');
+const resultOverlay = document.getElementById('resultOverlay');
+const toast = document.getElementById('toast');
+
+// ===================== توابع کمکی =====================
+function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function calcWPM() {
+    if (!startTime) return 0;
+    const elapsed = (Date.now() - startTime) / 1000 / 60; // دقیقه
+    if (elapsed < 0.01) return 0;
+    // در فارسی: تعداد کاراکتر درست / ۵ = تعداد کلمه معادل
+    return Math.round((correctTyped / 5) / elapsed);
+}
+
+function calcAccuracy() {
+    if (totalTyped === 0) return 100;
+    return Math.round((correctTyped / totalTyped) * 100);
+}
+
+// ===================== رندر متن =====================
+function renderText() {
+    typingText.innerHTML = '';
+    for (let i = 0; i < currentText.length; i++) {
+        const span = document.createElement('span');
+        span.classList.add('char');
+        if (i < charIndex) {
+            // این کاراکتر تایپ شده - وضعیتش را از data بدست می‌آوریم
+            span.classList.add(span.dataset?.status || 'pending');
+        } else if (i === charIndex) {
+            span.classList.add('current');
+        } else {
+            span.classList.add('pending');
+        }
+        span.textContent = currentText[i] === ' ' ? '\u00A0' : currentText[i];
+        span.dataset.index = i;
+        typingText.appendChild(span);
+    }
+}
+
+function updateCharStatus(index, status) {
+    const chars = typingText.querySelectorAll('.char');
+    if (chars[index]) {
+        chars[index].classList.remove('correct', 'incorrect', 'current', 'pending');
+        chars[index].classList.add(status);
+        chars[index].dataset.status = status;
+    }
+    // حرکت کرسر
+    if (index + 1 < currentText.length && status !== 'incorrect') {
+        // اگر درست تایپ شده، کرسر جلو برود
+    }
+    const nextIndex = (status === 'correct') ? index + 1 : index + 1;
+    chars.forEach((c, i) => {
+        if (i < charIndex && !c.classList.contains('correct') && !c.classList.contains('incorrect')) {
+            c.classList.add('pending');
+        }
+    });
+    // بروزرسانی کرسر فعلی
+    chars.forEach((c, i) => c.classList.remove('current'));
+    if (charIndex < currentText.length) {
+        chars[charIndex]?.classList.add('current');
+    }
+}
+
+// ===================== کیبورد مجازی =====================
+function buildKeyboard() {
+    const kb = document.getElementById('keyboard');
+    kb.innerHTML = '';
+    kbRows.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.classList.add('kb-row');
+        row.forEach(key => {
+            const keyDiv = document.createElement('div');
+            keyDiv.classList.add('kb-key');
+            if (kbSpecial[key]) keyDiv.classList.add(kbSpecial[key]);
+            keyDiv.dataset.key = key;
+            keyDiv.textContent = key === 'Space' ? '' : key;
+            if (key === 'Space') {
+                keyDiv.innerHTML = '<i class="fas fa-arrows-alt-h" style="color:var(--muted);font-size:0.7rem;"></i>';
+            }
+            rowDiv.appendChild(keyDiv);
+        });
+        kb.appendChild(rowDiv);
+    });
+}
+
+function highlightKey(ch) {
+    // پاک کردن هایلایت قبلی
+    document.querySelectorAll('.kb-key.highlight').forEach(k => k.classList.remove('highlight'));
+    // هایلایت کلید جدید
+    let label = ch;
+    if (ch === ' ') label = 'Space';
+    const keyEl = document.querySelector(`.kb-key[data-key="${label}"]`);
+    if (keyEl) keyEl.classList.add('highlight');
+}
+
+function pressKeyEffect(ch) {
+    let label = ch;
+    if (ch === ' ') label = 'Space';
+    const keyEl = document.querySelector(`.kb-key[data-key="${label}"]`);
+    if (keyEl) {
+        keyEl.classList.add('pressed');
+        setTimeout(() => keyEl.classList.remove('pressed'), 150);
+    }
+}
+
+// ===================== تایمر =====================
+function startTimer() {
+    if (timerInterval) return;
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        timeVal.textContent = formatTime(elapsed);
+        wpmVal.textContent = calcWPM();
+    }, 200);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+// ===================== آمار =====================
+function updateStats() {
+    wpmVal.textContent = calcWPM();
+    accVal.textContent = calcAccuracy() + '%';
+    errVal.textContent = errors;
+    const progress = (charIndex / currentText.length) * 100;
+    progressBar.style.width = progress + '%';
+}
+
+// ===================== نتیجه نهایی =====================
+function showResult() {
+    isFinished = true;
+    stopTimer();
+    const elapsed = (Date.now() - startTime) / 1000;
+    const wpm = calcWPM();
+    const acc = calcAccuracy();
+
+    document.getElementById('rWpm').textContent = wpm;
+    document.getElementById('rAcc').textContent = acc + '%';
+    document.getElementById('rTime').textContent = formatTime(elapsed);
+    document.getElementById('rErr').textContent = errors;
+
+    // عنوان بر اساس عملکرد
+    const title = document.getElementById('resultTitle');
+    const trophy = document.getElementById('trophyIcon');
+    if (acc >= 95 && wpm >= 40) {
+        title.textContent = 'عالی بود!';
+        trophy.innerHTML = '<i class="fas fa-trophy" style="color:#fbbf24;"></i>';
+    } else if (acc >= 85 && wpm >= 25) {
+        title.textContent = 'خوب بود!';
+        trophy.innerHTML = '<i class="fas fa-medal" style="color:#c0c0c0;"></i>';
+    } else if (acc >= 70) {
+        title.textContent = 'ادامه بده!';
+        trophy.innerHTML = '<i class="fas fa-star" style="color:var(--accent);"></i>';
+    } else {
+        title.textContent = 'تمرین بیشتر!';
+        trophy.innerHTML = '<i class="fas fa-dumbbell" style="color:var(--accent);"></i>';
+    }
+
+    resultOverlay.classList.add('show');
+}
+
+// ===================== شروع / ریست =====================
+function getRandomText(level) {
+    const pool = texts[level];
+    return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function initTyping(newText) {
+    stopTimer();
+    isFinished = false;
+    isStarted = false;
+    charIndex = 0;
+    errors = 0;
+    totalTyped = 0;
+    correctTyped = 0;
+    startTime = null;
+
+    currentText = newText || getRandomText(currentLevel);
+    typingHint.style.display = 'block';
+    wpmVal.textContent = '0';
+    accVal.textContent = '100%';
+    timeVal.textContent = '0:00';
+    errVal.textContent = '0';
+    progressBar.style.width = '0%';
+
+    renderText();
+    highlightKey(currentText[0]);
+    typingArea.classList.remove('focused');
+    resultOverlay.classList.remove('show');
+}
+
+// ===================== رویداد تایپ =====================
+typingArea.addEventListener('keydown', function(e) {
+    if (isFinished) return;
+    // جلوگیری از رفتار پیش‌فرض برای کلیدهایی که مدیریت می‌شوند
+    if (e.key === 'Tab' || e.key === 'Escape') return;
+    if (e.key === 'Backspace') {
+        e.preventDefault();
+        return; // در این نسخه بک‌اسپیس غیرفعال است
+    }
+    // فقط کلیدهای تک‌کاراکتری
+    if (e.key.length !== 1) return;
+    e.preventDefault();
+
+    if (!isStarted) {
+        isStarted = true;
+        typingHint.style.display = 'none';
+        typingArea.classList.add('focused');
+        startTimer();
+    }
+
+    const typed = e.key;
+    const expected = currentText[charIndex];
+    totalTyped++;
+
+    pressKeyEffect(typed);
+
+    if (typed === expected) {
+        correctTyped++;
+        updateCharStatus(charIndex, 'correct');
+        charIndex++;
+        if (charIndex < currentText.length) {
+            highlightKey(currentText[charIndex]);
+        }
+    } else {
+        errors++;
+        updateCharStatus(charIndex, 'incorrect');
+        charIndex++;
+        if (charIndex < currentText.length) {
+            highlightKey(currentText[charIndex]);
+        }
+    }
+
+    updateStats();
+
+    // بررسی اتمام
+    if (charIndex >= currentText.length) {
+        showResult();
+    }
+});
+
+// فوکوس
+typingArea.addEventListener('focus', () => {
+    if (!isFinished) typingArea.classList.add('focused');
+});
+typingArea.addEventListener('blur', () => {
+    typingArea.classList.remove('focused');
+});
+// کلیک برای فوکوس
+typingArea.addEventListener('click', () => {
+    typingArea.focus();
+});
+
+// ===================== دکمه‌ها =====================
+document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.level-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-checked', 'false');
+        });
+        this.classList.add('active');
+        this.setAttribute('aria-checked', 'true');
+        currentLevel = this.dataset.level;
+        initTyping();
+        showToast('سطح تغییر کرد: ' + this.querySelector('span').textContent);
+    });
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+    initTyping(currentText);
+    typingArea.focus();
+    showToast('شروع مجدد');
+});
+
+document.getElementById('newTextBtn').addEventListener('click', () => {
+    initTyping(getRandomText(currentLevel));
+    typingArea.focus();
+    showToast('متن جدید بارگذاری شد');
+});
+
+document.getElementById('resultRestartBtn').addEventListener('click', () => {
+    initTyping(getRandomText(currentLevel));
+    typingArea.focus();
+});
+
+// بستن مودال با کلیک بیرون
+resultOverlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+        initTyping(getRandomText(currentLevel));
+        typingArea.focus();
+    }
+});
+
+// ===================== ذرات پس‌زمینه =====================
+const particleCanvas = document.createElement('canvas');
+particleCanvas.style.cssText = 'position:fixed;inset:0;z-index:0;pointer-events:none;';
+document.body.prepend(particleCanvas);
+const pCtx = particleCanvas.getContext('2d');
+let particles = [];
+
+function resizeParticleCanvas() {
+    particleCanvas.width = window.innerWidth;
+    particleCanvas.height = window.innerHeight;
+}
+resizeParticleCanvas();
+window.addEventListener('resize', resizeParticleCanvas);
+
+class Particle {
+    constructor() {
+        this.reset();
+    }
+    reset() {
+        this.x = Math.random() * particleCanvas.width;
+        this.y = Math.random() * particleCanvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.3;
+        this.speedY = (Math.random() - 0.5) * 0.3;
+        this.opacity = Math.random() * 0.3 + 0.05;
+        this.life = Math.random() * 400 + 200;
+        this.age = 0;
+    }
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.age++;
+        if (this.age > this.life || this.x < -10 || this.x > particleCanvas.width + 10 || this.y < -10 || this.y > particleCanvas.height + 10) {
+            this.reset();
+        }
+    }
+    draw() {
+        const fade = 1 - (this.age / this.life);
+        pCtx.beginPath();
+        pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(0, 229, 160, ${this.opacity * fade})`;
+        pCtx.fill();
+    }
+}
+
+for (let i = 0; i < 50; i++) {
+    particles.push(new Particle());
+}
+
+function animateParticles() {
+    pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// ===================== شروع اولیه =====================
+buildKeyboard();
+initTyping();
+</script>
+</body>
+</html>
